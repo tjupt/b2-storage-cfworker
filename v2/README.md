@@ -33,9 +33,12 @@ wrangler secret put SALT            # 附件签名密钥，等于站点设置 AT
 `files.tju.pt` 已经在控制台绑在这个 Worker 上。只有单个 Worker 权限的成员改不了自定义域名，`wrangler deploy` 会在同步域名那一步报 "No access to the specified resource"（代码其实已经上传）。所以用版本命令部署，不碰域名：
 
 ```bash
-wrangler versions upload
-wrangler versions deploy --yes   # 把刚上传的版本切到 100%
+wrangler deployments list        # 先记下线上现在的版本 id，回滚用
+wrangler versions upload         # 输出里有 Worker Version ID
+wrangler versions deploy <Worker Version ID>@100% --yes
 ```
+
+`versions deploy` 一定要写明版本号：只写 `--yes` 时不会自动选中新版本，会报 "You must select at least 1 version to deploy"，线上不变。回滚同样用 `wrangler versions deploy <原来的版本 id>@100% --yes`。
 
 有账号级 Workers 权限和 `tju.pt` 的 Workers Routes Write 的人，也可以直接 `wrangler deploy`。
 
